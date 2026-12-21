@@ -8,7 +8,7 @@ looker.plugins.visualizations.add({
     show_values: { type: 'boolean', label: 'Mostrar quantidades na legenda', default: true, section: 'Legenda' },
     show_percent: { type: 'boolean', label: 'Mostrar percentuais na legenda', default: true, section: 'Legenda' },
     decimals: { type: 'number', label: 'Casas decimais do percentual (0 a 2)', default: 2, section: 'Legenda' },
-    hole_size: { type: 'number', label: 'Tamanho do centro (%)', default: 58, section: 'Aparência' },
+    hole_size: { type: 'number', label: 'Tamanho do centro (%)', default: 68, section: 'Aparência' },
     color_1: { type: 'string', display: 'color', label: 'Cor 1', default: '#3bcfaf', section: 'Cores' },
     color_2: { type: 'string', display: 'color', label: 'Cor 2', default: '#006c68', section: 'Cores' },
     color_3: { type: 'string', display: 'color', label: 'Cor 3', default: '#102b39', section: 'Cores' },
@@ -55,18 +55,18 @@ looker.plugins.visualizations.add({
       var percentFormat = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
       var valueFormat = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 2});
       var hole = Number(config.hole_size);
-      if (!isFinite(hole) || hole < 30 || hole > 80) hole = 58;
+      if (!isFinite(hole) || hole < 30 || hole > 80) hole = 68;
       var root = document.createElement('div');
       root.className = 'rosca-root';
       var style = document.createElement('style');
-      style.textContent = '.rosca-root{box-sizing:border-box;width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px;padding:12px;font-family:Arial,sans-serif;color:#243447;overflow:auto}.rosca-root *{box-sizing:border-box}.rosca-chart{position:relative;flex:0 1 260px;width:min(260px,48%);min-width:100px;aspect-ratio:1}.rosca-chart svg{display:block;width:100%;height:100%}.rosca-center{position:absolute;inset:26%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;overflow:hidden}.rosca-center strong{font-size:clamp(15px,2.5vw,26px);line-height:1.15;max-width:100%;overflow-wrap:anywhere}.rosca-center span{font-size:12px;color:#64748b;margin-top:4px}.rosca-legend{flex:0 1 350px;min-width:150px;max-height:100%;overflow:auto}.rosca-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px}.rosca-dot{flex:none;width:10px;height:10px;border-radius:3px}.rosca-name{flex:1;min-width:0;overflow-wrap:anywhere}.rosca-number{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}.rosca-percent{min-width:48px;text-align:right;white-space:nowrap;color:#64748b;font-variant-numeric:tabular-nums}@media(max-width:430px){.rosca-root{flex-direction:column;justify-content:flex-start;gap:8px}.rosca-chart{width:min(190px,65%);flex:none}.rosca-legend{width:100%;max-height:none;flex:none}}@media print{.rosca-root,.rosca-legend{overflow:visible}}';
+      style.textContent = '.rosca-root{box-sizing:border-box;width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:36px;padding:18px 24px;font-family:Arial,sans-serif;color:#172c3b;overflow:auto}.rosca-root *{box-sizing:border-box}.rosca-chart{position:relative;flex:0 1 250px;width:min(250px,42%);min-width:100px;aspect-ratio:1}.rosca-chart svg{display:block;width:100%;height:100%}.rosca-center{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;overflow:hidden}.rosca-center strong{font-size:clamp(19px,3vw,30px);font-weight:700;letter-spacing:-.6px;line-height:1.1;max-width:100%;overflow-wrap:anywhere}.rosca-center span{font-size:11px;letter-spacing:.02em;color:#778795;margin-top:6px}.rosca-legend{flex:0 1 320px;min-width:190px;max-height:100%;overflow:auto}.rosca-row{display:flex;align-items:center;gap:10px;padding:11px 0;font-size:13px;border-bottom:1px solid #edf1f3}.rosca-row:last-child{border-bottom:0}.rosca-dot{flex:none;width:10px;height:10px;border-radius:50%}.rosca-name{flex:1;min-width:0;overflow-wrap:anywhere;color:#344754;font-weight:500}.rosca-number{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;color:#253d4b}.rosca-percent{min-width:62px;text-align:right;white-space:nowrap;color:#718391;font-variant-numeric:tabular-nums;font-size:12px}@media(max-width:430px){.rosca-root{flex-direction:column;justify-content:flex-start;gap:14px;padding:12px}.rosca-chart{width:min(200px,70%);flex:none}.rosca-legend{width:100%;max-height:none;flex:none}.rosca-row{padding:8px 0}}@media print{.rosca-root,.rosca-legend{overflow:visible}}';
       element.appendChild(style);
       var chart = document.createElement('div'); chart.className = 'rosca-chart';
       var ns = 'http://www.w3.org/2000/svg';
       var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 200 200');
       svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Distribuição por ' + (dimensions[0].label_short || dimensions[0].label || 'categoria'));
-      var radius = 50 + hole * 0.25;
-      var stroke = 100 - hole * 0.5;
+      var radius = (100 + hole) / 2;
+      var stroke = 100 - hole;
       var circumference = 2 * Math.PI * radius;
       var offset = 0;
       items.forEach(function(item, index) {
@@ -87,6 +87,7 @@ looker.plugins.visualizations.add({
       chart.appendChild(svg);
       if (config.show_center !== false) {
         var center = document.createElement('div'); center.className = 'rosca-center';
+        center.style.inset = ((100 - hole) / 2 + 2) + '%';
         var strong = document.createElement('strong'); strong.textContent = valueFormat.format(total);
         var label = document.createElement('span'); label.textContent = config.center_label === undefined ? 'vínculos' : String(config.center_label);
         center.appendChild(strong); center.appendChild(label); chart.appendChild(center);
